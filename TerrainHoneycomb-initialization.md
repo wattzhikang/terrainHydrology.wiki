@@ -40,6 +40,8 @@ Now that the edges of the cell have been put in order, it is time to process the
 
 This is the function that is called first. At least the first vertex must be on land, which is why `orderEdges()` ensures that the list of edges meets this condition.
 
+This function may also be called by itself, or by `terminateShoreAndStartRidge()`. Note that if a previous edge has already been processed, it doesn't matter how that edge was processed---whether it was a shore segment, or a previous ridge---this function can simply use the second vertex of the previous edge as the starting point for this one. This is why it is important to chain the edges together first.
+
 If the edge that it has been asked to process is situated entirely on land, then it will process the edge itself. Then it will call `processRidge()` to process the next edge.
 
 If the edge that it has been asked to process is _not_ situated entirely on land---that is, its second vertex is in the sea, then it will _not_ process the edge itself. Instead, it will call `terminateRidgeAndStartShore()` to process the edge.
@@ -65,5 +67,15 @@ If this shore segment does intersect with a Voronoi edge, then this function wil
 Note that this function will _never_ be called last. Every single cell will have at least one vertex on land. This means that even if only one vertex is on land, then there are 2 Voronoi edges that intersect with the shore.
 
 ### `terminateShoreAndStartRidge()`
+
+If this function is called, it's because the current shore segment intersects with a Voronoi edge.
+
+This function will create an Edge that goes from the end of the previous edge to the intersection of this shore segment with the Voronoi edge that it intersects. It will _not_ process the next edge.
+
+It will also throw out all Voronoi edges that have to be skipped because they are entirely on the water.
+
+It will then call `processRidge()` to process the next ridge.
+
+### Examples
 
 First, consider the case of a regular cell that is situated entirely on land, as depicted in the figure above. We have edges 20, 32, 83, 93, 78, and 40. The number of an edge is its index in `ridge_vertices` and `ridge_points`.
