@@ -46,7 +46,23 @@ If the edge that it has been asked to process is _not_ situated entirely on land
 
 ### `terminateRidgeAndStartShore()`
 
+If this function has been called, it's because the current edge intersects with the shoreline, that is, the first vertex is on land and the second vertex is in the sea. This function will find the intersection between this edge and the shoreline and create an edge that runs from the first vertex up to that intersection. The second vertex will not be used, since it is in the sea. Rather, the intersection with the shoreline will become this edge's second Q.
+
+Since this edge runs into the sea, the cell is now bounded by the shoreline, so now we will begin to process the shoreline instead of the Voronoi cell edges. Having processed this edge up to the sea, this function will now call `processShoreSegment()` to continue.
+
 ### `processShoreSegment()`
+
+If this function has been called, it is because the Voronoi polygon has run into the sea. This function will add edges based on shoreline segments until it finds out where the shoreline intersects with the Voronoi polygon again.
+
+First, it checks to see if this shoreline segment intersects with any of the Voronoi edges that haven't been processed yet. If it doesn't, then the function processes this shore segment as an edge.
+
+This function must check every single one of the remaining Voronoi edges because one or more of the edges may be entirely on the sea, and those edges must be skipped over.
+
+It doesn't have to worry about whether or not this edge spans an entire shore segment, or if it started out as an intersection between a Voronoi edge and a shore segment. Its first vertex is simply the previous edge's second vertex, so it just uses that, regardless of how it was created.
+
+If this shore segment does intersect with a Voronoi edge, then this function will _not_ process the current shore segment, and will call `terminateShoreAndStartRidge()`.
+
+Note that this function will _never_ be called last. Every single cell will have at least one vertex on land. This means that even if only one vertex is on land, then there are 2 Voronoi edges that intersect with the shore.
 
 ### `terminateShoreAndStartRidge()`
 
