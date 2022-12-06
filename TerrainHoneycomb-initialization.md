@@ -82,3 +82,9 @@ vor.ridge_points = { 83: [64,4], 93: [64,6], 78: [64,65], 40: [64,20], 20: [64,1
 vor.vertices = { 16: [61.4,-98.4], 57: [81.1,-127.2], 52: [122.0,-126.7], 46: [140.5,-97.6], 23: [119.1,-65.0], 31: [83.8,-63.9] }
 vor.ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
 ```
+
+Before starting to process cells, the `point_ridges` dictionary will have been created. Here is the subset of that dictionary that is relevant for this cell:
+
+```
+point_ridges = { 64: [32, 78, 40, 20, 93, 83] }
+```
