@@ -14,18 +14,6 @@ The next step is to process all the cells and their edges. This is done cell-by 
 
 As an example, consider the following cell from a Voronoi partition:
 
-![regular-cell](https://user-images.githubusercontent.com/13468523/205506618-992a34e2-f18e-4c6a-b271-8129f3c3b8b8.png)
-
-This is a visual representation of a state would work out to something like this. Note that dictionaries are used instead of lists for convenience:
-
-```
-edgeIDs = [78,40,20,32,83,93]
-
-ridge_points = { 83: [64,4], 93: [64,6], 78: [64,65], 40: [64,20], 20: [64,13], 32: [64,95] }
-vertices = { 16: [61.4,-98.4], 57: [81.1,-127.2], 52: [122.0,-126.7], 46: [140.5,-97.6], 23: [119.1,-65.0], 31: [83.8,-63.9] }
-ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
-```
-
 ## Chaining the edges together.
 
 First, the edges of a cell, and their vertices, are put in order. This allows them to be thought of as being chained together, as the first vertex of each edge is the last vertex of the previous edge. This makes the subsequent logic a bit easier.
@@ -76,6 +64,21 @@ It will also throw out all Voronoi edges that have to be skipped because they ar
 
 It will then call `processRidge()` to process the next ridge.
 
-### Examples
+# Examples
 
-First, consider the case of a regular cell that is situated entirely on land, as depicted in the figure above. We have edges 20, 32, 83, 93, 78, and 40. The number of an edge is its index in `ridge_vertices` and `ridge_points`.
+## Regular cell
+
+Consider the most perfectly regular situation possible. All of the Voronoi vertices are on land, making the processing of this cell a simple matter.
+
+![regular-cell](https://user-images.githubusercontent.com/13468523/205506618-992a34e2-f18e-4c6a-b271-8129f3c3b8b8.png)
+
+In this situation, we can see 7 river nodes. This diagram is centered around node 64. It is the parent of node 4, and it has 2 upstream nodes: 13 and 65.
+
+As it happens, the Voronoi cell around this node is an almost-perfect hexagon. The following is a subset of the Scipy Voronoi object containing data relevant to this cell. Note that dictionaries are used instead of lists for convenience:
+
+```
+vor.ridge_points = { 83: [64,4], 93: [64,6], 78: [64,65], 40: [64,20], 20: [64,13], 32: [64,95] }
+
+vor.vertices = { 16: [61.4,-98.4], 57: [81.1,-127.2], 52: [122.0,-126.7], 46: [140.5,-97.6], 23: [119.1,-65.0], 31: [83.8,-63.9] }
+vor.ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
+```
