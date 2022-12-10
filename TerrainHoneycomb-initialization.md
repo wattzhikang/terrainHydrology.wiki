@@ -112,6 +112,25 @@ This will repeat until edge 20 is processed. When `processRidge()` checks to see
 
 ## Cell that is transected by a shore segment
 
-Consider a less simple example. In this case, the hydrology is _almost_ the same, except that node 4 doesn't exist. Instead, node 64 is on the shore. All of the Voronoi data structures (`ridge_points`, `vertices`, `ridge_vertices`) are the same as before.
+Consider a less simple example. In this case, the hydrology is _almost_ the same, except that node 4 doesn't exist. Instead, node 64 is on the shore. All of the Voronoi data structures (`ridge_points`, `vertices`, `ridge_vertices`) are the same as before. This means that the process of re-arranging edges and vertices is the same as before.
 
-![shore-cell-one-segment](https://user-images.githubusercontent.com/13468523/206867611-7117e7ae-6791-4ec0-b272-e50f30be6973.png)
+![shore-cell-one-segment](https://user-images.githubusercontent.com/13468523/206874462-83ff08f4-e702-4a5b-a95d-5bb1403b1185.png)
+
+```
+point_ridges = { 64: [32, 83, 93, 78, 40, 20] }
+vor.ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
+```
+
+As before, edge 32 is first. However, it sees that the second vertex, vertex 16, is not on land. Therefore, this edge intersects with the shore and runs into the sea. So it does nothing, calls `terminateRidgeAndStartShore()` instead.
+
+`terminateRidgeAndStartShore()` first checks to see if the first vertex has been created. Since this is the first edge to be processed, it may have to do that.
+
+Then it has to investigate the intersection with the shore. First it finds which shore segment it intersects with. In this case, it is the segment from 15 to 16 in the `ShoreModel`. A helper function does this. Then it finds the position of the intersection. This position becomes the location of the second vertex, instead of the actual second vertex as found by the Scipy Voronoi algorithm. Thus, the edge is 'terminated' at the shore.
+
+From now on the we will follow the shoreline instead of the cell ridges. `terminateRidgeAndStartShore()` now removes edge 32 from the list and calls `processShoreSegment()`.
+
+However, the first thing that `processShoreSegment()` does is see if this shore segment intersects with any of the cell edges. It finds that it intersects with edge 93. So there's nothing for it to do. Just like the Voronoi edge, this shore segment must be terminated. So it calls `terminateShoreAndStartRidge()`.
+
+`terminateShoreAndStartRidge()` first investigates the intersection between this shore segment and edge 93. it creates an Edge for the shore segment, starting end of the previously processed edge, which happens to be edge 32, and terminates it at the intersection with edge 93. Then it calls `processRidge()`.
+
+`processRidge()` picks up where `terminateShoreAndStartRidge()` left off. It sees that a previous edge has been processed, so it uses the second Q from the previous edge as the first Q of this edge. Then, the rest of the cell is processed, as in the regular cell.
