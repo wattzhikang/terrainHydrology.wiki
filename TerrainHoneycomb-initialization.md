@@ -60,7 +60,7 @@ If this function is called, it's because the current shore segment intersects wi
 
 This function will create an Edge that goes from the end of the previous edge to the intersection of this shore segment with the Voronoi edge that it intersects. It will _not_ process the next edge.
 
-It will also throw out all Voronoi edges that have to be skipped because they are entirely on the water.
+As a shoreline winds through a cell, it may cut out entire Voronoi edges. `terminateShoreAndStartRidge()` will ensure that these edges are skipped by removing them from the list of edges that haven't been processed yet.
 
 It will then call `processRidge()` to process the next ridge.
 
@@ -134,3 +134,19 @@ However, the first thing that `processShoreSegment()` does is see if this shore 
 `terminateShoreAndStartRidge()` first investigates the intersection between this shore segment and edge 93. it creates an Edge for the shore segment, starting end of the previously processed edge, which happens to be edge 32, and terminates it at the intersection with edge 93. Then it calls `processRidge()`.
 
 `processRidge()` picks up where `terminateShoreAndStartRidge()` left off. It sees that a previous edge has been processed, so it uses the second Q from the previous edge as the first Q of this edge. Then, the rest of the cell is processed, as in the regular cell.
+
+## Cell that encloses multiple shore segments
+
+Consider another cell on the coast, with exactly the same shape as the last one, but with instead of one shore segment transecting the whole cell, multiple shore segments are enclosed within the cell.
+
+![shore-cell](https://user-images.githubusercontent.com/13468523/206877695-47d323be-aa0a-4c74-8127-716052a38b04.png)
+
+Just like the previous example, `processRidge()` will examine edge 32 and call `terminateRidgeAndStartShore()`. `terminateRidgeAndStartShore()` will process ridge 32, terminating it at the shoreline, and then call `processShoreSegment()`.
+
+This time, however, `processShoreSegment()` will not immediately call `terminateShoreAndStartRidge()`. It will see that segment (15,16) does not intersect any other edges, and will process that segment normally. Then, it will call itself to process the next shore segment.
+
+Starting from the previously processed segment, `processShoreSegment()` will process segment (16,17). Then it will call itself to process segment (17,18). But segment (17,18) intersects Voronoi edge 93. So it will call `terminateShoreAndStartRidge()`.
+
+`terminateShoreAndStartRidge()` will process segment (17,18) up to its intersection with edge 93. However, before moving on, it will not only remove edge 93 from the list of edges that not been processed, it will also remove any edges that come before it. In this case, edge 83 must be skipped, as it is not part of the cell on land.
+
+When `terminateShoreAndStartRidge()` calls `processRidge()`, the rest of the cell is processed normally.
