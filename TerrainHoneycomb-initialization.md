@@ -68,7 +68,7 @@ It will then call `processRidge()` to process the next ridge.
 
 ## Regular cell
 
-Consider the most perfectly regular situation possible. All of the Voronoi vertices are on land, making the processing of this cell a simple matter.
+Consider the most perfectly regular situation possible. All of the Voronoi vertices are on land, making the processing of this cell a simple matter. Moreover, suppose that this is the first cell to be processed.
 
 ![regular-cell](https://user-images.githubusercontent.com/13468523/205506618-992a34e2-f18e-4c6a-b271-8129f3c3b8b8.png)
 
@@ -80,7 +80,7 @@ As it happens, the Voronoi cell around this node is an almost-perfect hexagon. T
 vor.ridge_points = { 83: [64,4], 93: [64,6], 78: [64,65], 40: [64,20], 20: [64,13], 32: [64,95] }
 
 vor.vertices = { 16: [61.4,-98.4], 57: [81.1,-127.2], 52: [122.0,-126.7], 46: [140.5,-97.6], 23: [119.1,-65.0], 31: [83.8,-63.9] }
-vor.ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
+vor.ridge_vertices = { 83: [57, 16], 93: [52, 57], 78: [52, 46], 40: [46, 23], 20: [31, 23], 32: [31, 16] }
 ```
 
 Before starting to process cells, the `point_ridges` dictionary will have been created. Here is the subset of that dictionary that is relevant for this cell:
@@ -88,3 +88,24 @@ Before starting to process cells, the `point_ridges` dictionary will have been c
 ```
 point_ridges = { 64: [32, 78, 40, 20, 93, 83] }
 ```
+
+When this cell is processed, those edges will be re-arranged. Then their vertices will be re-arranged as well.
+
+```
+point_ridges = { 64: [32, 83, 93, 78, 40, 20] }
+vor.ridge_vertices = { 83: [16, 57], 93: [57, 52], 78: [52, 46], 40: [46, 23], 20: [23, 31], 32: [31, 16] }
+```
+
+Then processing of the ridges can begin. `processRidge()` is called. It is the (ordered) indices of its Voronoi edges.
+
+Edge 32 is first. Before doing anything, `processRidge()` checks to see if both points are on land. In this case, both points are on land, so it proceeds to process the ridge itself.
+
+Since `processRidge()` can be called first, it does not assume that a previous edge has been created. So it checks to see if a previous edge has been processed. Sure enough, no previous edge has been processed. So it creates both Qs for this edge. It also determines whether or not this edge is transected by a river. It files the new edge away both in a list for the cell, and for the greater dictionary of created edges.
+
+Finally, removes edge 32 from the `edgesLeft` list, and calls itself.
+
+The next `processRidge()` processes edge 83. It makes very similar findings, but there are 2 differences. First, it finds that the previous edge, edge 32, has already been processed. So edge 83's first Q will be the second Q of edge 32. That is, edge 32 and edge 83 will both share the Q that is created from ridge vertex 16. Also, edge 83 _is_ transected by a river.
+
+Finally, it will remove edge 83 from `edgesLeft` and call itself again.
+
+This will repeat until edge 20 is processed. When `processRidge()` checks to see whether or not vertex 31 has been processed, it will find that it already exists in the `createdQs` dictionary. Instead of creating another Q for the same vertex, it will use the existing one.
