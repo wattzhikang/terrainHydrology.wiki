@@ -109,3 +109,9 @@ The next `processRidge()` processes edge 83. It makes very similar findings, but
 Finally, it will remove edge 83 from `edgesLeft` and call itself again.
 
 This will repeat until edge 20 is processed. When `processRidge()` checks to see whether or not vertex 31 has been processed, it will find that it already exists in the `createdQs` dictionary. Instead of creating another Q for the same vertex, it will use the existing one.
+
+## Cell that is transected by a shore segment
+
+Consider a less simple example. In this case, the hydrology is _almost_ the same, except that node 4 doesn't exist. Instead, node 64 is on the shore. All of the Voronoi data structures (`ridge_points`, `vertices`, `ridge_vertices`) are the same as before.
+
+![shore-cell-one-segment](https://user-images.githubusercontent.com/13468523/206867611-7117e7ae-6791-4ec0-b272-e50f30be6973.png)
