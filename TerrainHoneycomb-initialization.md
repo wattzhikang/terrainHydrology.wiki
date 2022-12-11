@@ -150,3 +150,9 @@ Starting from the previously processed segment, `processShoreSegment()` will pro
 `terminateShoreAndStartRidge()` will process segment (17,18) up to its intersection with edge 93. However, before moving on, it will not only remove edge 93 from the list of edges that not been processed, it will also remove any edges that come before it. In this case, edge 83 must be skipped, as it is not part of the cell on land.
 
 When `terminateShoreAndStartRidge()` calls `processRidge()`, the rest of the cell is processed normally.
+
+## Cell which has only one vertex on land
+
+Consider another cell on the coast with exactly the same shape as in all the previous examples. But in this case, the shore passes through the cell such that only vertex 23 is on land.
+
+![shore-cell-one-vertex](https://user-images.githubusercontent.com/13468523/206906520-7deb1a79-8dfd-4409-8fc2-09b63b535e59.png)
