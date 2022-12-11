@@ -156,3 +156,15 @@ When `terminateShoreAndStartRidge()` calls `processRidge()`, the rest of the cel
 Consider another cell on the coast with exactly the same shape as in all the previous examples. But in this case, the shore passes through the cell such that only vertex 23 is on land.
 
 ![shore-cell-one-vertex](https://user-images.githubusercontent.com/13468523/206906520-7deb1a79-8dfd-4409-8fc2-09b63b535e59.png)
+
+Recall that the list of edges for a cell is sorted such that the first edge will be an edge whose first vertex is on land. In this cell, only one edge meets this criterion, edge 20. So the list of edges will be `[20, 32, 83, 93, 78, 40]`.
+
+When `processRidge()` is called, it will observe that vertex 31 is not on land, and call `terminateRidgeAndStartShore()`.
+
+`terminateRidgeAndStartShore()` will observe that no previous ridge has been created, and will create a Q for vertex 23. Then it will investigate the intersection with the shore. It will find that edge 20 intersects with shore segment (15,16). It will create a Q for this intersection, create an edge based on the 2 Qs that it created, remove edge 20 from the list of edges to be processed, and calls `processShoreSegment()`.
+
+`processShoreSegment()` will process the rest of segment (15,16) and call itself to process segment (16,17). It will also call itself to process segment (17,18). However, it will discover that segment (17,18) intersects with edge 40. It will immediately call `terminateShoreAndStartRidge()`.
+
+`terminateShoreAndStartRidge()` will terminate segment (17,18) at its intersection with edge 40, call `processRidge()` to continue.
+
+`processRidge()` will process edge 40 from its intersection with the shoreline, already done by `terminateShoreAndStartRidge()` to vertex 23. Then it will call itself, and it will hit the termination condition.
