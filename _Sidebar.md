@@ -1,4 +1,5 @@
 [User documentation](User-documentation)
+* [File format](File-format)
 
 [Technical documentation](Technical-documentation)
 * [Development](Development)
