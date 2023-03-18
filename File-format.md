@@ -4,7 +4,7 @@ This document will not describe the data model for this program; a separate docu
 
 # Legacy format
 
-The original save file format was developed in April and May 2021. The first logic that serialized parts of the data model into a sequence of bytes was written to enable communication between `hydrology.py` and the native module. This logic was soon adapted to serialize the entire data model. This architecture was largely finalized with commit `b9adaff` on 26 May. Breaking changes were often introduced to the serialization logic, necessitating that every save file be prepended with a version number to indicate these breaking changes.
+The original save file format was developed in April and May 2021. The first logic that serialized parts of the data model into a sequence of bytes was written to enable communication between `hydrology.py` and the native module. (Some of the earliest logic to do this was committed in `224fe7c` on 13 April 2021.) This logic was soon adapted to serialize the entire data model. This architecture was largely finalized with commit `b9adaff` on 26 May. Breaking changes were often introduced to the serialization logic, necessitating that every save file be prepended with a version number to indicate these breaking changes.
 
 The file was written by painstakingly encoding every value into binary one at a time, and it was not done very well. Interested parties can examine the details of this format by inspecting the git history of `SaveFile.py`.
 
