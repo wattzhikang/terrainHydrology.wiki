@@ -10,7 +10,7 @@ The file was written by painstakingly encoding every value into binary one at a 
 
 # Motivation to develop a new file
 
-I always knew that this was a terrible scheme. For a while I had looked into the possibility of writing the data model as a set of ESRI Shapefiles (see Issue #9), but I was not satisfied with this solution. Finally, it occurred to me that Spatialite was the obvious solution. SQLite would:
+I always knew that this was a terrible scheme. For a while I had looked into the possibility of writing the data model as a set of ESRI Shapefiles (see Issue #9), but I was not satisfied with this solution. Finally, it occurred to me that SpatiaLite was the obvious solution. SpatiaLite would:
 
 * Keep all of the data in a single file
 * Perfectly preserve the relationships among the data
