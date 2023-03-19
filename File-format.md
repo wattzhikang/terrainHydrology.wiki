@@ -147,6 +147,8 @@ The parameters currently stored in the table, `edgeLength` and `resolution`, wil
 
 Because this schema preserves the data model's structure, not only is it possible to reconstruct the data model, it is possible to derive many different kinds of information with SQL queries. This reduces the need to write more and more scripts to derive information.
 
+## Edge lines
+
 ## Cell polygons
 
 ## Watershed polygons
