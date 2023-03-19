@@ -1,4 +1,4 @@
-With PR #56, this project uses a new save file. Note that this change will likely lead to significant architectural changes, so this format will change.
+With PR #56, this project uses a new save file. Note that this change will likely lead to significant architectural changes, so this format will change. Moreover, with Issue #57, support for PostGIS will be added.
 
 This document will not describe the data model for this program; a separate document should be written for that. This document will merely describe how it is encoded.
 
@@ -144,6 +144,8 @@ Each record represents a parameter that was used to generate the terrain.
 The parameters currently stored in the table, `edgeLength` and `resolution`, will probably be rendered irrelevant by future architecture changes. But there will be future architecture changes, such as the effort to make this program more deterministic, that will probably preserve the relevance of this table.
 
 # Usage
+
+Because this schema preserves the data model's structure, not only is it possible to reconstruct the data model, it is possible to derive many different kinds of information with SQL queries. This reduces the need to write more and more scripts to derive information.
 
 ## Cell polygons
 
