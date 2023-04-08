@@ -237,6 +237,8 @@ GROUP BY
 
 Getting the watershed of a root node is a task. The query below shows that this _can_ be done in pure SQL, but using a programming language that is intended for general use would result in a program that is both easier to read and probably more efficient.
 
+NOTE: QGIS has had trouble creating a layer from this query. This seems to be a problem with its integration with SQLite. The error messages that I have seem come down to "SQLite objects created in a thread can only be used in that same thread.". This doesn't seem to affect other queries, just this one.
+
 ```
 WITH RECURSIVE NodeAncestors(rivernode, ancestor) AS (
     -- the anchor members are just all nodes that have a parent
