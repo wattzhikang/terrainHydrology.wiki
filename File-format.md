@@ -168,4 +168,69 @@ FROM
 
 ## Cell polygons
 
+This example is less simple.
+
+Polygons must be constructed according to rules. Two rules that are especially relevant to cell polygons are:
+
+1. Polygons must be assembled with the vertices in counterclockwise order
+1. Polygons must be closed: That is, polygons must end with the same vertex that they started with.
+
+It is trivial to determine the order of cell polygons. The `polygonOrder` column of the `Cells` table contains exactly this. And `polygonOrder` does arrange Qs in counterclockwise order around a cell. However, SpatiaLite aggregate functions are _not_ guaranteed to respect `ORDER BY`. In practice, a naive queries that use `ORDER BY` and an aggregate function often work as expected, but in order to ensure that results are correct, a recursive common table expression must be used.
+
+Eventually, when PostGIS support is added, it will be possible to do this with a simpler query. PostgreSQL allows `ORDER BY` _within_ aggregate functions.
+
+Polygons must be closed. This can be done by 'starting' the polygon with the end of the polygon.
+
+```
+WITH RECURSIVE CellLineStrings(rivernode, polygonOrder, seg) AS (
+    -- the anchor members are the last segments of all the cells
+    SELECT
+        order0.rivernode
+        ,(qCounts.numQs - 1) AS polygonOrder -- this indicates the polygonOrder of the first Q in the linestring so far
+        ,MakeLine(q0.loc, q1.loc) AS seg
+    FROM
+        -- get the last Q in a cell
+        (
+            SELECT
+                rivernode
+                ,COUNT(*) AS numQs
+            FROM
+                Cells
+            GROUP BY
+                rivernode
+        ) AS qCounts
+        JOIN Cells AS order0 ON order0.rivernode = qCounts.rivernode AND order0.polygonOrder = (qCounts.numQs - 1)
+        -- get the first Q in a cell (see the WHERE clause)
+        JOIN Cells AS order1 ON order1.rivernode = order0.rivernode
+        -- get the actual Qs
+        JOIN Qs AS q0 ON q0.id = order0.q
+        Join Qs AS q1 ON q1.id = order1.q
+    WHERE
+        order1.polygonOrder = 0
+
+    UNION ALL
+
+    -- the recursive query prepends points to the linestring until there aren't any more points in the cell
+    -- because the 2nd JOIN is an inner join on the cell's next Q, this query will return nothing when there
+    -- are no more Qs in the cell. This will terminate the recursion.
+    SELECT
+        CellLineStrings.rivernode
+        ,Cells.polygonOrder AS polygonOrder
+        ,AddPoint(CellLineStrings.seg, Qs.loc, 0) AS seg
+    FROM
+        CellLineStrings
+        JOIN Cells ON Cells.rivernode = CellLineStrings.rivernode AND Cells.polygonOrder = (CellLineStrings.polygonOrder - 1)
+        JOIN Qs ON Qs.id = Cells.q
+)
+SELECT
+    rivernode
+    ,MIN(polygonOrder)
+    ,AsText(MakePolygon(seg)) -- per SQLite documentation, this will be the string associated with the min polygonOrder
+FROM
+    CellLineStrings
+GROUP BY
+    rivernode
+;
+```
+
 ## Watershed polygons
