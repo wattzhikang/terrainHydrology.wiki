@@ -145,7 +145,11 @@ The parameters currently stored in the table, `edgeLength` and `resolution`, wil
 
 # Usage
 
-Because this schema preserves the data model's structure, not only is it possible to reconstruct the data model, it is possible to derive many different kinds of information with SQL queries. This reduces the need to write more and more scripts to derive information.
+This schema avoids storing redundant information. For example, Edges are lines. Yet the `Edges` table is not a spatial table. Instead, it represents edges by relating edges to the Qs of which they are comprised. This avoids redundancy, but it does mean that a user who wishes to inspect edge geometry must derive this information using queries. Furthermore, SpatiaLite does not support spatial views that dynamically generate geometry.
+
+But because this schema preserves the data model's structure, it is possible to derive many different kinds of information with SQL queries. Moreover, there is no reason why a user cannot add more tables to the database. If a user chooses to do this, he is encouraged to a) not modify the core schema and b) use triggers and/or other techniques to ensure that the data is consistent.
+
+This section will describe queries that can derive commonly-used data.
 
 ## Edge lines
 
