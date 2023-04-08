@@ -234,3 +234,200 @@ GROUP BY
 ```
 
 ## Watershed polygons
+
+Getting the watershed of a root node is a task. The query below shows that this _can_ be done in pure SQL, but using a programming language that is intended for general use would result in a program that is both easier to read and probably more efficient.
+
+```
+WITH RECURSIVE NodeAncestors(rivernode, ancestor) AS (
+    -- the anchor members are just all nodes that have a parent
+    SELECT
+        RiverNodes.id AS rivernode
+        ,RiverNodes.id AS ancestor -- the node is its own ancestor. That may not make sense, but it makes the following query easier
+    FROM
+        RiverNodes
+    -- WHERE
+    --     RiverNodes.parent IS NOT NULL
+
+    UNION ALL
+
+    -- given a river node and one of its ancestors, return a record with that ancestor's parent, if it exists
+    SELECT
+        NodeAncestors.rivernode AS rivernode
+        ,ancestorOfAncestor.id AS ancestor
+    FROM
+        NodeAncestors
+        JOIN RiverNodes AS ancestor ON ancestor.id = NodeAncestors.ancestor
+        -- since this is an inner join, no records will be returned if this ancestor has no parent
+        JOIN RiverNodes AS ancestorOfAncestor ON ancestorOfAncestor.id = ancestor.parent
+), EdgeWatershedDivisions (edge, watershed0, watershed1) AS (
+    SELECT
+        Edges.id AS edge
+        ,side0cells.ancestor AS watershed0
+        ,side1cells.ancestor AS watershed1
+    FROM
+        Edges
+        JOIN EdgeCells ON EdgeCells.edge = Edges.id
+        -- line up all the nodes that are on one side of the edge, down to its root
+        JOIN NodeAncestors AS side0cells ON
+            side0cells.rivernode = EdgeCells.node0
+        -- only continue if this cell doesn't appear in the ancestor list of the other side
+        -- determine this by looking for it, and if the join doesn't find it, then it isn't
+        -- there
+        LEFT JOIN NodeAncestors AS counterfactual0 ON
+            counterfactual0.rivernode = EdgeCells.node1
+            AND counterfactual0.ancestor = side0cells.ancestor
+        -- for all the nodes that aren't in the intersection, all of the nodes are divided
+        -- from all the others
+        JOIN NodeAncestors AS side1cells ON
+            side1cells.rivernode = EdgeCells.node1
+        -- we also have to make sure that these cells aren't in the ancestor list of the other side
+        LEFT JOIN NodeAncestors AS counterfactual1 ON
+            counterfactual1.rivernode = EdgeCells.node0
+            AND counterfactual1.ancestor = side1cells.ancestor
+    WHERE
+        counterfactual0.ancestor IS NULL
+        AND counterfactual1.ancestor IS NULL
+), WatershedFirstBound (rivernode, edge) AS (
+    SELECT
+        RiverNodes.id AS rivernode
+        ,divisions.edge -- this will be arbitrarily selected, but that doesn't matter
+    FROM
+        RiverNodes
+        JOIN EdgeWatershedDivisions AS divisions ON RiverNodes.id IN (divisions.watershed0, divisions.watershed1)
+    GROUP BY
+        RiverNodes.id
+), Watersheds (rivernode, count, firstQ, lastEdge, lastQ, watershedline) AS (
+    -- the anchor members are the first line segment of the watershed for every node
+    SELECT
+        RiverNodes.id AS rivernode
+        ,0 AS count
+        ,CASE
+            WHEN cellq0s.polygonOrder < cellq1s.polygonOrder OR cellq1s.polygonOrder = 0 THEN q0s.id
+            ELSE q1s.id
+        END AS firstQ
+        ,Edges.id AS lastEdge
+        ,CASE
+            WHEN cellq0s.polygonOrder < cellq1s.polygonOrder OR cellq1s.polygonOrder = 0 THEN q1s.id
+            ELSE q0s.id
+        END AS lastQ
+        ,CASE
+            WHEN cellq0s.polygonOrder < cellq1s.polygonOrder OR cellq1s.polygonOrder = 0 THEN MakeLine(q0s.loc, q1s.loc)
+            ELSE MakeLine(q1s.loc, q0s.loc)
+        END AS watershedline
+    FROM
+        RiverNodes
+        JOIN WatershedFirstBound ON WatershedFirstBound.rivernode = RiverNodes.id
+        JOIN Edges ON Edges.id = WatershedFirstBound.edge
+        JOIN Cells AS cellq0s ON cellq0s.rivernode = RiverNodes.id AND cellq0s.q = Edges.q0
+        JOIN Qs AS q0s ON q0s.id = cellq0s.q
+        JOIN cells AS cellq1s ON cellq1s.rivernode = RiverNodes.id AND cellq1s.q = Edges.q1
+        JOIN Qs AS q1s ON q1s.id = cellq1s.q
+
+    UNION ALL
+
+    SELECT
+        Watersheds.rivernode AS rivernode
+        ,Watersheds.count + 1 AS count
+        ,Watersheds.firstQ AS firstQ
+        ,Edges.id AS lastEdge
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN Edges.q1
+            ELSE Edges.q0
+        END AS lastQ
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN AddPoint(Watersheds.watershedline, q1s.loc, -1)
+            ELSE AddPoint(Watersheds.watershedline, q0s.loc, -1)
+        END AS watershedline
+    FROM
+        Watersheds
+        JOIN Edges ON Watersheds.lastQ IN (Edges.q0, Edges.q1) AND Edges.id <> Watersheds.lastEdge
+        -- JOIN Qs AS q0s ON q0s.id = Edges.q0
+        -- JOIN Qs AS q1s ON q1s.id = Edges.q1
+        JOIN EdgeCells ON EdgeCells.edge = Edges.id
+        -- So far, we have 1 record for every edge that could potentially be next
+        -- Now we're going to narrow it down to those edges that actually bound the watershed
+        JOIN EdgeWatershedDivisions AS divisions ON
+            divisions.edge = Edges.id
+            AND Watersheds.rivernode IN (divisions.watershed0, divisions.watershed1)
+            -- to be sure that it narrows down to 1 record, match up against the other cell,
+            -- the cell on the outside of the watershed
+            -- but, in case we happen to be around the root node, make sure we're not just
+            -- matching that
+            AND (
+                (EdgeCells.node0 <> Watersheds.rivernode AND EdgeCells.node0 IN (divisions.watershed0, divisions.watershed1))
+                OR (EdgeCells.node1 <> Watersheds.rivernode AND EdgeCells.node1 IN (divisions.watershed0, divisions.watershed1))
+            )
+        JOIN Qs AS q0s ON q0s.id = Edges.q0
+        JOIN Qs AS q1s ON q1s.id = Edges.q1
+    WHERE
+        Watersheds.lastQ <> Watersheds.firstQ
+
+    UNION ALL
+
+    -- the edge that is downstream from the root node technically doesn't divide one watershed
+    -- from another, but for our purposes, it is part of the boundary of the watershed
+    SELECT
+        Watersheds.rivernode AS rivernode
+        ,Watersheds.count + 1 AS count
+        ,Watersheds.firstQ AS firstQ
+        ,Edges.id AS lastEdge
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN Edges.q1
+            ELSE Edges.q0
+        END AS lastQ
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN AddPoint(Watersheds.watershedline, q1s.loc, -1)
+            ELSE AddPoint(Watersheds.watershedline, q0s.loc, -1)
+        END AS watershedline
+    FROM
+        Watersheds
+        JOIN DownstreamEdges ON DownstreamEdges.rivernode = Watersheds.rivernode
+        JOIN Edges ON
+            Edges.id = DownstreamEdges.downstreamEdge
+            AND Watersheds.lastQ IN (Edges.q0, Edges.q1)
+            AND Edges.id <> Watersheds.lastEdge
+        JOIN Qs AS q0s ON q0s.id = Edges.q0
+        JOIN Qs AS q1s ON q1s.id = Edges.q1
+
+    UNION ALL
+
+    -- don't forget shorelines. They won't show up in the first part of the query. But at
+    -- least they're easier to find.
+    SELECT
+        Watersheds.rivernode AS rivernode
+        ,Watersheds.count + 1 AS count
+        ,Watersheds.firstQ AS firstQ
+        ,Edges.id AS lastEdge
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN Edges.q1
+            ELSE Edges.q0
+        END AS lastQ
+        ,CASE
+            WHEN Watersheds.lastQ = Edges.q0 THEN AddPoint(Watersheds.watershedline, q1s.loc, -1)
+            ELSE AddPoint(Watersheds.watershedline, q0s.loc, -1)
+        END AS watershedline
+    FROM
+        Watersheds
+        JOIN Edges ON Watersheds.lastQ IN (Edges.q0, Edges.q1) AND Edges.id <> Watersheds.lastEdge
+        -- since this is a shore edge, it only borders 1 node. We just need to confirm that
+        -- the node that it borders traces back to the root
+        JOIN Cells AS q0s ON q0s.q = Edges.q0
+        JOIN Cells AS q1s ON q1s.q = Edges.q1 AND q1s.rivernode = q0s.rivernode
+        JOIN NodeAncestors ON
+            NodeAncestors.rivernode = q1s.rivernode
+            AND NodeAncestors.ancestor = Watersheds.rivernode
+        JOIN Qs AS q0s ON q0s.id = Edges.q0
+        JOIN Qs AS q1s ON q1s.id = Edges.q1
+    WHERE
+        Edges.isShore = 1
+)
+SELECT
+    Watersheds.rivernode AS rivernode
+    ,MAX(Watersheds.count) AS count
+    ,MakePolygon(Watersheds.watershedline) AS watershedgeometry
+FROM
+    Watersheds
+GROUP BY
+    Watersheds.rivernode
+;
+```
