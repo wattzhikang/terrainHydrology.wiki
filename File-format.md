@@ -153,6 +153,19 @@ This section will describe queries that can derive commonly-used data.
 
 ## Edge lines
 
+This is a simple example.
+
+```
+SELECT
+    Edges.id
+    ,MakeLine(q0s.loc, q1s.loc) AS edgeline
+FROM
+    Edges
+    JOIN Qs AS q0s ON q0s.id = Edges.q0
+    JOIN Qs AS q1s ON q1s.id = Edges.q1
+;
+```
+
 ## Cell polygons
 
 ## Watershed polygons
