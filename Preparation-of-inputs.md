@@ -2,6 +2,28 @@ To generate terrain, the generator will need 3 inputs.
 
 Note: This whole system is finicky. It will be improved in future efforts.
 
+# Raster inputs
+
+These 2 inputs are rasters. That is, they are images, in which each pixel denotes a value for a particular region of the map. They can be in any common image format (`.jpg`, `.png`, etc), and may have color channels, but they will be interpreted in grayscale.
+
+Regardless of how the images are saved, the program will convert them to 8-bit bitmaps, so each pixel will have a single value [0--255).
+
+They should be square, and they should both be lined up. That is, they should have the same center.
+
+This images can be created in GIMP, Paint, or any other program.
+
+## River slope
+
+Pixels in this image indicate the rate at which the generated rivers should gain elevation. Although this only influences rivers, the rivers are the basis for the terrain, so this map can be thought of as the base slope for the terrain.
+
+Higher pixel values indicate a higher slope, up to 255, which denotes a 10% grade, or 10cm rise over 1m run.
+
+## Terrain slope
+
+This influences the rate at which terrain should rise in between the rivers. This is not the same as the river slope rate. Higher values here will create deep valleys.
+
+The highest value will denote a steep gradient of 100%, or a rise of 1m per 1m.
+
 # Shoreline
 
 The Shoreline is an ESRI shapefile that demarcates the land from the sea.
@@ -37,15 +59,3 @@ PROJCS["unknown",
 ```
 
 (I'm not sure I would use the phrase "well-known" to describe that, but that's the official name.) Where `{latitude}` and `{longitude}` should be the coordinates of the center, lining up with the center of the river slope and terrain slope images.
-
-# River slope
-
-The river slope image serves as a raster that indicates the rate at which the generated rivers should gain elevation. It should be grayscale. The value of a pixel indicates the slope for a particular region of the map. The image will be converted to an 8-bit bitmap, so each pixel will have a value between 0 and 255. Zero means 0, and 255 is a 10% gradient, which is a rise of 10cm per 1m.
-
-Note: This will be improved in future development.
-
-# Terrain slope
-
-Much the same as the river slope map, but this indicates the rate at which terrain should rise between the rivers. This is not the same as the river slope rate. Higher values here will create deep valleys. The highest value will denote a steep gradient of 100%, or a rise of 1m per 1m.
-
-This image should be square, and should have the same center as the river slope image.
