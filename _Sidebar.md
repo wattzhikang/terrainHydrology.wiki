@@ -11,6 +11,8 @@
 * [Use of output file](Use-of-output-file)
 
 [Technical documentation](Technical-documentation)
+* [Documentation for Python source code](Documentation-for-Python-source-code)
+* [Documentation for C++ source code](Documentation-for-Cpp-source-code)
 * [Development environment](Development-environment)
 * [Testing](Testing)
     * [Running and writing tests](Running-and-writing-tests)
