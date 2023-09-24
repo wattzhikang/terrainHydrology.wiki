@@ -30,6 +30,8 @@ The Shoreline is an ESRI shapefile that demarcates the land from the sea.
 
 A user may create this file manually, or using the `img-to-shp` command.
 
+Note: The program does not currently support inland seas or lakes. A future development effort will change this.
+
 ## Using `img-to-shp`
 
 The `img-to-shp` can create a shapefile based on an image. This can be useful because such an image can be easily created from whatever workflow is used to create the river slope and terrain slope images. For more details, see the page that documents this subcommand.
