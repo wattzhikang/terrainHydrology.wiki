@@ -1,5 +1,12 @@
 [User documentation](User-documentation)
+* [Preparation of inputs](Input-data)
+* [Usage](Usage)
+    * [`generate`](generate)
+    * [`export`](export)
+    * [`render`](render)
+    * [`img-to-shp`](img-to-shp)
 * [File format](File-format)
+* [Use of output file](File-format-use)
 
 [Technical documentation](Technical-documentation)
 * [Development](Development)
