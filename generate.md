@@ -1,0 +1,1 @@
+The `generate` subcommand actually generates the output data
