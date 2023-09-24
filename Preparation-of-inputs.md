@@ -40,4 +40,12 @@ PROJCS["unknown",
 
 # River slope
 
+The river slope image serves as a raster that indicates the rate at which the generated rivers should gain elevation. It should be grayscale. The value of a pixel indicates the slope for a particular region of the map. The image will be converted to an 8-bit bitmap, so each pixel will have a value between 0 and 255. Zero means 0, and 255 is a 10% gradient, which is a rise of 10cm per 1m.
+
+Note: This will be improved in future development.
+
 # Terrain slope
+
+Much the same as the river slope map, but this indicates the rate at which terrain should rise between the rivers. This is not the same as the river slope rate. Higher values here will create deep valleys. The highest value will denote a steep gradient of 100%, or a rise of 1m per 1m.
+
+This image should be square, and should have the same center as the river slope image.
