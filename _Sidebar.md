@@ -1,6 +1,6 @@
 [User documentation](User-documentation)
 * [Preparation of inputs](Input-data)
-* [Usage](Usage)
+* [Program subcommands](Subcommands)
     * [`generate`](generate)
     * [`export`](export)
     * [`render`](render)
