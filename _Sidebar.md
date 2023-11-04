@@ -1,4 +1,5 @@
 [User documentation](User-documentation)
+* [Dependencies](Dependencies)
 * [Usage and workflow](Usage-and-workflow)
 * [Preparation of inputs](Preparation-of-inputs)
 * [Program subcommands](Program-subcommands)
